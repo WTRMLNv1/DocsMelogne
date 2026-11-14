@@ -11,6 +11,7 @@
   "scripts": {
     "build": "tsc",
     "watch": "tsc --watch",
+    "test": "node test/step1.test.js && node test/step2.test.js && node test/step3.test.js && node test/step4.test.js && node test/step5.test.js && node test/step6.test.js",
     "start": "node ./bin/dm.js",
     "prepublishOnly": "npm run build"
   },

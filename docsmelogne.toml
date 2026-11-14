@@ -1,0 +1,4 @@
+name = "DocsMelogne"
+logo = "assets/logo.svg"
+accent = "#2563eb"
+theme = "theme"
