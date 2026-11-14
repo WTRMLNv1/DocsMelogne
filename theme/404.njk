@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Page Not Found - {{ site.name }}</title>
+</head>
+<body>
+  <header>
+    <a href="./index.html" class="site-title">
+      {% if site.logo %}<img src="{{ site.logo }}" alt="{{ site.name }} logo" />{% endif %}
+      <span>{{ site.name }}</span>
+    </a>
+  </header>
+
+  <main>
+    <h1>404 - Page Not Found</h1>
+    <p>The page you are looking for does not exist.</p>
+    <p><a href="./index.html">Return to home</a></p>
+  </main>
+</body>
+</html>

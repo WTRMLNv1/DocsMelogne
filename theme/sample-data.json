@@ -1,0 +1,54 @@
+{
+  "site": {
+    "name": "DocsMelogne",
+    "logo": "logo.svg",
+    "accent": "#2563eb",
+    "nav": [
+      {
+        "title": "Getting Started",
+        "url": "./index.html",
+        "active": true,
+        "children": []
+      },
+      {
+        "title": "Guide",
+        "url": "./guide/index.html",
+        "active": false,
+        "children": [
+          {
+            "title": "Installation",
+            "url": "./guide/installation/index.html",
+            "active": false,
+            "children": []
+          },
+          {
+            "title": "Configuration",
+            "url": "./guide/configuration/index.html",
+            "active": false,
+            "children": []
+          }
+        ]
+      },
+      {
+        "title": "Reference",
+        "url": "./reference/index.html",
+        "active": false,
+        "children": []
+      }
+    ]
+  },
+  "page": {
+    "title": "Getting Started",
+    "html": "<p>Welcome to <strong>DocsMelogne</strong>.</p>\n<div class=\"callout note\"><p>This is a note callout.</p></div>\n<div class=\"callout warning\"><p>This is a warning callout.</p></div>\n<div class=\"callout tip\"><p>This is a tip callout.</p></div>\n<h2 id=\"installation\">Installation</h2>\n<p>Install via npm or use npx:</p>\n<div class=\"tabs\"><p>Tab content here</p></div>\n<h2 id=\"steps\">Steps</h2>\n<ol class=\"steps\">\n<li>Step one: initialize project</li>\n<li>Step two: run build</li>\n</ol>",
+    "toc": [
+      { "id": "installation", "text": "Installation", "level": 2 },
+      { "id": "steps", "text": "Steps", "level": 2 }
+    ],
+    "sourceUrl": "docs/getting-started.dm.md",
+    "prev": null,
+    "next": {
+      "title": "Guide",
+      "url": "./guide/index.html"
+    }
+  }
+}
