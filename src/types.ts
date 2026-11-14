@@ -1,0 +1,60 @@
+export interface SiteConfig {
+  name: string;
+  logo: string;
+  accent: string;
+  theme: string;
+}
+
+export interface NavItem {
+  title: string;
+  url: string;
+  children: NavItem[];
+  active: boolean;
+}
+
+export interface TOCItem {
+  id: string;
+  text: string;
+  level: number;
+}
+
+export interface PagePaginationLink {
+  title: string;
+  url: string;
+}
+
+export interface PageData {
+  title: string;
+  html: string;
+  toc: TOCItem[];
+  sourceUrl: string;
+  prev: PagePaginationLink | null;
+  next: PagePaginationLink | null;
+}
+
+export interface SiteData {
+  name: string;
+  logo: string;
+  accent: string;
+  nav: NavItem[];
+  searchIndexUrl?: string;
+}
+
+export interface DocFile {
+  filePath: string; // relative to root e.g. "docs/guide.dm.md"
+  absolutePath: string;
+  slug: string; // relative url slug e.g. "" for root or "guide" or "docs/guide"
+  outHtmlPath: string; // e.g. "dist/index.html" or "dist/guide/index.html"
+  title: string;
+  order: number;
+  frontmatter: Record<string, any>;
+  markdown: string;
+  raw: string;
+}
+
+export interface SearchDoc {
+  id: string;
+  title: string;
+  url: string;
+  content: string;
+}
