@@ -5,6 +5,7 @@ import { tocPlugin } from './toc.js';
 import { calloutsPlugin } from './callouts.js';
 import { containersPlugin } from './containers.js';
 import { wikilinksPlugin } from './wikilinks.js';
+import { embedPlugin } from './embed.js';
 import type { TOCItem, DocFile } from '../types.js';
 
 export interface ParseResult {
@@ -53,6 +54,7 @@ export function createMarkdownParser() {
   md.use(calloutsPlugin);
   md.use(containersPlugin);
   md.use(wikilinksPlugin);
+  md.use(embedPlugin);
 
   return md;
 }
@@ -60,6 +62,7 @@ export function createMarkdownParser() {
 export interface ParseOptions {
   currentDoc?: DocFile;
   allDocs?: DocFile[];
+  projectDir?: string;
   fallbackTitle?: string;
 }
 
@@ -81,10 +84,11 @@ export function parseMarkdownFile(
   const title = (frontmatter.title as string) || headingTitle || fallbackTitle;
   const order = typeof frontmatter.order === 'number' ? frontmatter.order : 999999;
 
-  const env: { toc: TOCItem[]; currentDoc?: DocFile; allDocs?: DocFile[] } = {
+  const env: { toc: TOCItem[]; currentDoc?: DocFile; allDocs?: DocFile[]; projectDir?: string } = {
     toc: [],
     currentDoc: options.currentDoc,
-    allDocs: options.allDocs
+    allDocs: options.allDocs,
+    projectDir: options.projectDir
   };
 
   const html = md.render(cleaned, env);

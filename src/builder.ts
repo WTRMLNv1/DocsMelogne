@@ -90,6 +90,7 @@ export async function buildSite(options: BuildOptions): Promise<{ totalPages: nu
     const parsed = parseMarkdownFile(doc.raw, md, {
       currentDoc: doc,
       allDocs: docFiles,
+      projectDir,
       fallbackTitle: doc.title
     });
 
