@@ -8,3 +8,8 @@ export * from './builder.js';
 export * from './dev-server.js';
 export * from './markdown/parser.js';
 export * from './markdown/toc.js';
+export * from './markdown/callouts.js';
+export * from './markdown/containers.js';
+export * from './markdown/wikilinks.js';
+export * from './markdown/embed.js';
+export * from './search.js';

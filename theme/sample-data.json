@@ -3,6 +3,7 @@
     "name": "DocsMelogne",
     "logo": "logo.svg",
     "accent": "#2563eb",
+    "searchIndexUrl": "./search-index.json",
     "nav": [
       {
         "title": "Getting Started",

@@ -6,6 +6,7 @@ import { buildNavTree, formatNavForPage, getLinearizedDocs, computePagination } 
 import { initHighlighter } from './highlight.js';
 import { createMarkdownParser, parseMarkdownFile } from './markdown/parser.js';
 import { createRenderer, relativePathBetween } from './renderer.js';
+import { buildSearchIndex } from './search.js';
 import type { DocFile, SiteConfig, SiteData } from './types.js';
 
 export interface BuildOptions {
@@ -98,7 +99,8 @@ export async function buildSite(options: BuildOptions): Promise<{ totalPages: nu
       name: config.name,
       logo: config.logo ? relativePathBetween(doc.outHtmlPath, path.posix.join('dist', config.logo)) : '',
       accent: config.accent,
-      nav: navForPage
+      nav: navForPage,
+      searchIndexUrl: relativePathBetween(doc.outHtmlPath, 'dist/search-index.json')
     };
 
     const pageHtml = renderer.renderLayout(siteData, {
@@ -132,6 +134,10 @@ export async function buildSite(options: BuildOptions): Promise<{ totalPages: nu
   // Emit sitemap.xml
   const sitemapXml = generateSitemapXml(docFiles);
   fs.writeFileSync(path.join(distDir, 'sitemap.xml'), sitemapXml, 'utf-8');
+
+  // Emit search-index.json (MiniSearch)
+  const { json: searchIndexJson } = buildSearchIndex(docFiles);
+  fs.writeFileSync(path.join(distDir, 'search-index.json'), searchIndexJson, 'utf-8');
 
   return { totalPages: docFiles.length };
 }

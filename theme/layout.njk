@@ -11,7 +11,7 @@
       {% if site.logo %}<img src="{{ site.logo }}" alt="{{ site.name }} logo" />{% endif %}
       <span>{{ site.name }}</span>
     </a>
-    <div class="search-box">
+    <div class="search-box" data-search-index="{{ site.searchIndexUrl }}">
       <input type="search" id="search-input" placeholder="Search..." autocomplete="off" />
       <div id="search-results"></div>
     </div>
@@ -69,6 +69,6 @@
     {% endif %}
   </footer>
 
-  <script src="{{ site.searchIndexUrl or './search-index.js' }}" defer></script>
+
 </body>
 </html>
