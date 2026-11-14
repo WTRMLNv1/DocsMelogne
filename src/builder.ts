@@ -87,7 +87,11 @@ export async function buildSite(options: BuildOptions): Promise<{ totalPages: nu
     const navForPage = formatNavForPage(navTree, doc.outHtmlPath);
     const pagination = computePagination(linearDocs, doc);
 
-    const parsed = parseMarkdownFile(doc.raw, md, doc.title);
+    const parsed = parseMarkdownFile(doc.raw, md, {
+      currentDoc: doc,
+      allDocs: docFiles,
+      fallbackTitle: doc.title
+    });
 
     const siteData: SiteData = {
       name: config.name,

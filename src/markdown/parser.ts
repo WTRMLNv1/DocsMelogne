@@ -2,7 +2,10 @@ import MarkdownIt from 'markdown-it';
 import matter from 'gray-matter';
 import { highlightSync } from '../highlight.js';
 import { tocPlugin } from './toc.js';
-import type { TOCItem } from '../types.js';
+import { calloutsPlugin } from './callouts.js';
+import { containersPlugin } from './containers.js';
+import { wikilinksPlugin } from './wikilinks.js';
+import type { TOCItem, DocFile } from '../types.js';
 
 export interface ParseResult {
   html: string;
@@ -14,7 +17,6 @@ export interface ParseResult {
 }
 
 export function extractTitleAndCleanMarkdown(markdown: string): { title: string | null; cleaned: string } {
-  // Look for the first # Title heading
   const lines = markdown.split('\n');
   let title: string | null = null;
   let titleLineIndex = -1;
@@ -29,8 +31,6 @@ export function extractTitleAndCleanMarkdown(markdown: string): { title: string 
     }
   }
 
-  // If found at the very beginning of the document, we can optionally keep or remove it
-  // But usually, layout.njk renders `<h1>{{ page.title }}</h1>`, so removing the first `# Title` prevents duplicate H1!
   if (title && titleLineIndex !== -1) {
     lines.splice(titleLineIndex, 1);
     return { title, cleaned: lines.join('\n') };
@@ -50,15 +50,30 @@ export function createMarkdownParser() {
   });
 
   md.use(tocPlugin);
+  md.use(calloutsPlugin);
+  md.use(containersPlugin);
+  md.use(wikilinksPlugin);
 
   return md;
+}
+
+export interface ParseOptions {
+  currentDoc?: DocFile;
+  allDocs?: DocFile[];
+  fallbackTitle?: string;
 }
 
 export function parseMarkdownFile(
   rawContent: string,
   md: MarkdownIt,
-  fallbackTitle: string = 'Untitled'
+  optionsOrFallbackTitle: ParseOptions | string = 'Untitled'
 ): ParseResult {
+  const options: ParseOptions =
+    typeof optionsOrFallbackTitle === 'string'
+      ? { fallbackTitle: optionsOrFallbackTitle }
+      : optionsOrFallbackTitle;
+
+  const fallbackTitle = options.fallbackTitle || 'Untitled';
   const { data: frontmatter, content: rawMarkdown } = matter(rawContent);
 
   const { title: headingTitle, cleaned } = extractTitleAndCleanMarkdown(rawMarkdown);
@@ -66,7 +81,12 @@ export function parseMarkdownFile(
   const title = (frontmatter.title as string) || headingTitle || fallbackTitle;
   const order = typeof frontmatter.order === 'number' ? frontmatter.order : 999999;
 
-  const env: { toc: TOCItem[] } = { toc: [] };
+  const env: { toc: TOCItem[]; currentDoc?: DocFile; allDocs?: DocFile[] } = {
+    toc: [],
+    currentDoc: options.currentDoc,
+    allDocs: options.allDocs
+  };
+
   const html = md.render(cleaned, env);
 
   return {
