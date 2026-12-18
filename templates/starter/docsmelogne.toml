@@ -1,0 +1,14 @@
+name = "My Docs"
+accent = "#62c7a2"
+theme = "theme"
+
+[search]
+enabled = true
+heading_levels = [2, 3, 4]
+max_text_length = 2000
+index_code = true
+exclude_paths = []
+
+[search.synonyms]
+login = ["sign in", "sign-in"]
+

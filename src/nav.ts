@@ -2,6 +2,7 @@ import path from 'node:path';
 import type { DocFile, NavItem, PagePaginationLink } from './types.js';
 import { formatTitleFromSlug } from './discovery.js';
 import { relativePathBetween } from './renderer.js';
+import { renderFluentIcon } from './icons.js';
 
 interface TreeNode {
   segment: string;
@@ -9,6 +10,8 @@ interface TreeNode {
   order: number;
   outHtmlPath: string;
   doc?: DocFile;
+  icon: string;
+  collapsed: boolean;
   children: Map<string, TreeNode>;
 }
 
@@ -29,10 +32,12 @@ export function buildNavTree(docFiles: DocFile[]): TreeNode[] {
       // Root index
       rootNodes.set('__root__', {
         segment: '',
-        title: doc.title,
+        title: String(doc.frontmatter.sidebar_label || doc.title),
         order: doc.order,
         outHtmlPath: doc.outHtmlPath,
         doc,
+        icon: String(doc.frontmatter.icon || ''),
+        collapsed: false,
         children: new Map()
       });
       continue;
@@ -50,19 +55,23 @@ export function buildNavTree(docFiles: DocFile[]): TreeNode[] {
       if (!node) {
         node = {
           segment: seg,
-          title: isLeaf ? doc.title : formatTitleFromSlug(seg),
+          title: isLeaf ? String(doc.frontmatter.sidebar_label || doc.title) : formatTitleFromSlug(seg),
           order: isLeaf ? doc.order : 999999,
           outHtmlPath: isLeaf ? doc.outHtmlPath : '',
           doc: isLeaf ? doc : undefined,
+          icon: isLeaf ? String(doc.frontmatter.icon || '') : '',
+          collapsed: isLeaf && doc.frontmatter.sidebar_collapsed === true,
           children: new Map()
         };
         currentMap.set(seg, node);
       } else if (isLeaf) {
         // If a node was created previously as a folder without a doc, and this leaf is its index
-        node.title = doc.title;
+        node.title = String(doc.frontmatter.sidebar_label || doc.title);
         node.order = doc.order;
         node.outHtmlPath = doc.outHtmlPath;
         node.doc = doc;
+        node.icon = String(doc.frontmatter.icon || '');
+        node.collapsed = doc.frontmatter.sidebar_collapsed === true;
       }
 
       currentNode = node;
@@ -131,6 +140,10 @@ export function formatNavForPage(
       title: node.title,
       url: targetUrl,
       active: isSelfActive || hasActiveChild,
+      collapsible: childItems.length > 0,
+      collapsed: node.collapsed && !hasActiveChild,
+      iconHtml: node.icon ? renderFluentIcon(node.icon, 'nav-icon') : '',
+      button: node.doc?.frontmatter.sidebar_button === true,
       children: childItems
     };
   }

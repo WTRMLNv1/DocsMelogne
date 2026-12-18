@@ -19,6 +19,7 @@ export function getIgnoreFilter(projectDir: string) {
     '.git/**',
     'dist/**',
     'dist-engine/**',
+    'templates/**',
     '.cache/**',
     'coverage/**'
   ]);
@@ -94,7 +95,9 @@ export async function discoverDocFiles(projectDir: string): Promise<DocFile[]> {
     const { title: headingTitle, cleaned } = extractTitleAndCleanMarkdown(rawMarkdown);
     const fallbackTitle = formatTitleFromSlug(baseName);
     const title = (frontmatter.title as string) || headingTitle || fallbackTitle;
-    const order = typeof frontmatter.order === 'number' ? frontmatter.order : 999999;
+    const order = typeof frontmatter.sidebar_position === 'number'
+      ? frontmatter.sidebar_position
+      : typeof frontmatter.order === 'number' ? frontmatter.order : 999999;
 
     docFiles.push({
       filePath: normalizedRel,

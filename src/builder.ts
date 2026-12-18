@@ -6,7 +6,7 @@ import { buildNavTree, formatNavForPage, getLinearizedDocs, computePagination } 
 import { initHighlighter } from './highlight.js';
 import { createMarkdownParser, parseMarkdownFile } from './markdown/parser.js';
 import { createRenderer, relativePathBetween } from './renderer.js';
-import { buildSearchIndex } from './search.js';
+import { buildSearchIndexes, type SearchPageInput } from './search.js';
 import type { DocFile, SiteConfig, SiteData } from './types.js';
 
 export interface BuildOptions {
@@ -46,6 +46,17 @@ export function generateSitemapXml(docFiles: DocFile[]): string {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`;
 }
 
+function searchBreadcrumb(doc: DocFile, docs: DocFile[]): string[] {
+  const segments = doc.slug.split('/').filter(Boolean);
+  if (segments.length < 2) return [];
+  const parts = segments.slice(0, -1);
+  return parts.map((segment, index) => {
+    const prefix = parts.slice(0, index + 1).join('/');
+    const indexDoc = docs.find((candidate) => candidate.slug === prefix && /(?:^|\/)index\.dm\.md$/i.test(candidate.filePath));
+    return String(indexDoc?.frontmatter.sidebar_label || indexDoc?.title || segment.replace(/[-_]+/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase()));
+  });
+}
+
 export async function buildSite(options: BuildOptions): Promise<{ totalPages: number }> {
   const projectDir = path.resolve(options.projectDir);
   const distDir = options.distDir ? path.resolve(options.distDir) : path.join(projectDir, 'dist');
@@ -77,6 +88,30 @@ export async function buildSite(options: BuildOptions): Promise<{ totalPages: nu
   const renderer = createRenderer(themeDir);
   const md = createMarkdownParser();
 
+  // Parse pages once so their final HTML and section records share the same anchors.
+  const parsedPages = new Map<DocFile, ReturnType<typeof parseMarkdownFile>>();
+  for (const doc of docFiles) {
+    parsedPages.set(doc, parseMarkdownFile(doc.raw, md, {
+      currentDoc: doc,
+      allDocs: docFiles,
+      projectDir,
+      fallbackTitle: doc.title
+    }));
+  }
+  const searchPages: SearchPageInput[] = docFiles.map((doc) => {
+    const parsed = parsedPages.get(doc)!;
+    return {
+      doc,
+      html: parsed.html,
+      title: parsed.title,
+      headings: parsed.toc,
+      breadcrumb: searchBreadcrumb(doc, docFiles)
+    };
+  });
+  const searchIndexes = config.search.enabled
+    ? buildSearchIndexes(searchPages, projectDir, config.search)
+    : null;
+
   // Render each page
   for (const doc of docFiles) {
     const outAbsolutePath = path.join(projectDir, doc.outHtmlPath);
@@ -87,13 +122,9 @@ export async function buildSite(options: BuildOptions): Promise<{ totalPages: nu
 
     const navForPage = formatNavForPage(navTree, doc.outHtmlPath);
     const pagination = computePagination(linearDocs, doc);
-
-    const parsed = parseMarkdownFile(doc.raw, md, {
-      currentDoc: doc,
-      allDocs: docFiles,
-      projectDir,
-      fallbackTitle: doc.title
-    });
+    const parsed = parsedPages.get(doc)!;
+    const key = searchIndexes?.fileForDoc.get(doc.filePath);
+    const searchFile = searchIndexes?.files.find((file) => file.key === key)?.filename;
 
     const siteData: SiteData = {
       name: config.name,
@@ -101,7 +132,8 @@ export async function buildSite(options: BuildOptions): Promise<{ totalPages: nu
       accent: config.accent,
       assetBaseUrl: `${relativePathBetween(doc.outHtmlPath, 'dist/assets')}/`,
       nav: navForPage,
-      searchIndexUrl: relativePathBetween(doc.outHtmlPath, 'dist/search-index.json')
+      searchIndexUrl: searchFile ? relativePathBetween(doc.outHtmlPath, `dist/${searchFile}`) : undefined,
+      searchDataUrl: searchFile ? relativePathBetween(doc.outHtmlPath, `dist/${searchFile}`) : undefined
     };
 
     const pageHtml = renderer.renderLayout(siteData, {
@@ -136,9 +168,10 @@ export async function buildSite(options: BuildOptions): Promise<{ totalPages: nu
   const sitemapXml = generateSitemapXml(docFiles);
   fs.writeFileSync(path.join(distDir, 'sitemap.xml'), sitemapXml, 'utf-8');
 
-  // Emit search-index.json (MiniSearch)
-  const { json: searchIndexJson } = buildSearchIndex(docFiles);
-  fs.writeFileSync(path.join(distDir, 'search-index.json'), searchIndexJson, 'utf-8');
+  // Emit deterministic, content-hashed search indexes per version and language.
+  for (const file of searchIndexes?.files ?? []) {
+    fs.writeFileSync(path.join(distDir, file.filename), file.json, 'utf-8');
+  }
 
   return { totalPages: docFiles.length };
 }

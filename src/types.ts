@@ -3,6 +3,16 @@ export interface SiteConfig {
   logo: string;
   accent: string;
   theme: string;
+  search: SearchConfig;
+}
+
+export interface SearchConfig {
+  enabled: boolean;
+  heading_levels: number[];
+  max_text_length: number;
+  index_code: boolean;
+  synonyms: Record<string, string[]>;
+  exclude_paths: string[];
 }
 
 export interface NavItem {
@@ -10,6 +20,10 @@ export interface NavItem {
   url: string;
   children: NavItem[];
   active: boolean;
+  collapsible?: boolean;
+  collapsed?: boolean;
+  iconHtml?: string;
+  button?: boolean;
 }
 
 export interface TOCItem {
@@ -39,6 +53,7 @@ export interface SiteData {
   assetBaseUrl?: string;
   nav: NavItem[];
   searchIndexUrl?: string;
+  searchDataUrl?: string;
 }
 
 export interface DocFile {
@@ -58,4 +73,21 @@ export interface SearchDoc {
   title: string;
   url: string;
   content: string;
+  headings?: Array<{ title: string; id: string }>;
+}
+
+export interface SearchRecord {
+  id: string;
+  url: string;
+  page: string;
+  heading: string;
+  breadcrumb: string[];
+  text: string;
+  code: string;
+  keywords: string[];
+  terms?: string[];
+  code_terms?: string[];
+  boost: number;
+  version?: string;
+  lang?: string;
 }

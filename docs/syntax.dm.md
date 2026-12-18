@@ -1,6 +1,7 @@
 ---
 title: "Custom Syntax"
 order: 4
+icon: CodeRegular
 ---
 
 # A small format with room to grow.
@@ -71,9 +72,39 @@ pnpm add docsmelogne
 
 Tabs work well for alternatives that share the same outcome. Keep labels short and descriptive.
 
-## Rich layouts
+## Rich components
 
-For image cards, tables, accordions, columns, frames, fields, and file trees, combine normal Markdown with semantic HTML. The Fieldnotes [[Components]] page has copyable examples and the theme’s component styling.
+Use nested directives when you need cards, accordions, columns, fields, frames, or trees. The blocks support ordinary Markdown inside them.
+
+```md
+:::cards
+:::card icon="BookOpenRegular"
+### A useful next step
+Add a short description and a link.
+:::
+:::
+
+:::accordion Questions
+:::item Does this work offline?
+The built site is static HTML with local search data.
+:::
+:::
+
+:::columns
+:::column icon="RocketRegular"
+### One idea
+Add a short explanation.
+:::
+:::column
+### Another idea
+Add a second explanation.
+:::
+:::
+```
+
+`:::expandable title` creates a disclosure. `:::fields` can contain `:::field "Label" type="text" value="example"` entries. `:::frame title` creates a titled frame, and `:::tree` styles a nested Markdown list as a file tree. Use `:::codegroup` with nested `:::code npm` blocks for switchable, copyable commands.
+
+Tables use normal Markdown table syntax. See [[Components]] for an example of every component and its appearance.
 
 :::note Build to check your links
 Internal links are connected at build time. Run the site build after changing page names or moving files.

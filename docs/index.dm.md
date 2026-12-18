@@ -1,6 +1,7 @@
 ---
 title: "Guides"
 order: 2
+icon: BookRegular
 ---
 
 # A good place to start.

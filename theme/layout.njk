@@ -11,12 +11,12 @@
   <header class="topbar">
     <a class="brand" href="{{ site.nav[0].url if site.nav and site.nav.length else '#' }}"><span class="brand-mark">F</span><span class="brand-name">{{ site.name }} <i>Documentation</i></span></a>
     <div class="topbar-spacer"></div><button class="version">v1.0 <span>⌄</span></button>
-    <label class="searchbox" data-index="{{ site.searchIndexUrl }}"><span>⌕</span><input id="doc-search" type="search" placeholder="Search docs…" autocomplete="off"><kbd>Ctrl K</kbd><div id="search-results"></div></label>
+    {% if site.searchDataUrl %}<label class="searchbox" data-index="{{ site.searchDataUrl }}" data-search-ui hidden><span aria-hidden="true">⌕</span><input id="doc-search" type="search" role="combobox" aria-label="Search the documentation" aria-haspopup="listbox" aria-autocomplete="list" aria-controls="search-results" aria-expanded="false" placeholder="Search the docs…" autocomplete="off"><kbd>Ctrl K</kbd><div id="search-results" role="listbox"></div><span class="search-live visually-hidden" aria-live="polite" aria-atomic="true"></span></label>{% endif %}
   </header>
   <div class="docs-shell">
     <aside class="sidebar">
       <div class="sidebar-caption">GET STARTED <span>⌄</span></div>
-      {% macro renderNav(items) %}<ul class="nav-list">{% for item in items %}<li><a href="{{ item.url }}"{% if item.active %} class="active" aria-current="page"{% endif %}>{{ item.title }}</a>{% if item.children and item.children.length %}{{ renderNav(item.children) }}{% endif %}</li>{% endfor %}</ul>{% endmacro %}
+      {% macro renderNav(items, depth=0) %}<ul class="nav-list nav-depth-{{ depth }}">{% for item in items %}<li class="nav-item{% if item.active %} branch-active{% endif %}"><div class="nav-entry">{% if item.iconHtml %}<span class="nav-item-icon">{{ item.iconHtml | safe }}</span>{% endif %}<a href="{{ item.url }}"{% if item.button %} class="nav-button"{% elif item.active %} class="active" aria-current="page"{% endif %}>{{ item.title }}</a>{% if item.collapsible %}<button type="button" class="nav-toggle" aria-expanded="{{ 'false' if item.collapsed else 'true' }}" aria-label="Toggle {{ item.title }}" data-nav-toggle data-nav-key="{{ item.url }}">{{ '›' if item.collapsed else '⌄' }}</button>{% endif %}</div>{% if item.children and item.children.length %}<div class="nav-children"{% if item.collapsed %} hidden{% endif %}>{{ renderNav(item.children, depth + 1) }}</div>{% endif %}</li>{% endfor %}</ul>{% endmacro %}
       {{ renderNav(site.nav) }}
       <div class="sidebar-bottom"><span class="live-dot"></span><span>Everything looks good</span></div>
     </aside>
@@ -28,6 +28,6 @@
     </main>
     <aside class="rightbar">{% if page.toc and page.toc.length %}<div class="rightbar-title">ON THIS PAGE</div><nav class="toc-list">{% for item in page.toc %}<a class="toc-level-{{ item.level }}" href="#{{ item.id }}">{{ item.text }}</a>{% endfor %}</nav>{% endif %}<div class="help-card"><span class="help-icon">✳</span><b>Need a hand?</b><p>Find a quick answer or learn how to make Fieldnotes yours.</p><a href="{{ site.nav[0].url }}">Visit the quickstart →</a></div></aside>
   </div>
-  <script src="{{ site.assetBaseUrl }}docs.js" defer></script>
+  <script type="module" src="{{ site.assetBaseUrl }}docs.js"></script>
 </body>
 </html>

@@ -1,6 +1,7 @@
 ---
 title: "Getting Started"
 order: 2
+icon: RocketRegular
 ---
 
 # From an empty folder to a finished guide.

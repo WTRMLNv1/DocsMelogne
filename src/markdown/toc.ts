@@ -39,6 +39,13 @@ export function tocPlugin(md: MarkdownIt, options: TocPluginOptions = {}) {
     const nextToken = tokens[idx + 1];
     let headingText = '';
     if (nextToken && nextToken.type === 'inline') {
+      const excludedFromSearch = /\{\s*search\s*=\s*false\s*\}\s*$/i.test(nextToken.content);
+      if (excludedFromSearch) {
+        nextToken.content = nextToken.content.replace(/\s*\{\s*search\s*=\s*false\s*\}\s*$/i, '');
+        const lastText = [...(nextToken.children ?? [])].reverse().find((child) => child.type === 'text');
+        if (lastText) lastText.content = lastText.content.replace(/\s*\{\s*search\s*=\s*false\s*\}\s*$/i, '');
+        token.attrSet('data-search', 'false');
+      }
       headingText = nextToken.children
         ? nextToken.children.reduce((acc, t) => acc + (t.content || ''), '')
         : nextToken.content;

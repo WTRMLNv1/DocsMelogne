@@ -6,6 +6,7 @@ import { calloutsPlugin } from './callouts.js';
 import { containersPlugin } from './containers.js';
 import { wikilinksPlugin } from './wikilinks.js';
 import { embedPlugin } from './embed.js';
+import { componentsPlugin } from './components.js';
 import type { TOCItem, DocFile } from '../types.js';
 
 export interface ParseResult {
@@ -53,6 +54,7 @@ export function createMarkdownParser() {
   md.use(tocPlugin);
   md.use(calloutsPlugin);
   md.use(containersPlugin);
+  md.use(componentsPlugin);
   md.use(wikilinksPlugin);
   md.use(embedPlugin);
 

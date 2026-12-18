@@ -1,6 +1,7 @@
 ---
 title: "Architecture & Design"
 order: 5
+icon: BookQuestionMarkRegular
 ---
 
 # A short path from source to site.

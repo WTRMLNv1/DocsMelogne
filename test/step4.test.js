@@ -23,9 +23,9 @@ Helpful tip.
 :::
 `;
   const calloutResult = parseMarkdownFile(calloutInput, md);
-  assert.ok(calloutResult.html.includes('<div class="callout note">'), 'Should contain note callout div');
-  assert.ok(calloutResult.html.includes('<div class="callout warning">'), 'Should contain warning callout div');
-  assert.ok(calloutResult.html.includes('<div class="callout tip">'), 'Should contain tip callout div');
+  assert.ok(calloutResult.html.includes('<aside class="callout note" role="note">'), 'Should contain an accessible note callout');
+  assert.ok(calloutResult.html.includes('<aside class="callout warning" role="note">'), 'Should contain an accessible warning callout');
+  assert.ok(calloutResult.html.includes('<aside class="callout tip" role="note">'), 'Should contain an accessible tip callout');
   assert.ok(calloutResult.html.includes('Danger Zone'), 'Should contain warning title');
 
   // 2. Tabs test

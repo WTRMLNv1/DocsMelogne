@@ -1,4 +1,5 @@
 import type MarkdownIt from 'markdown-it';
+import { renderFluentIcon } from '../icons.js';
 
 export function calloutsPlugin(md: MarkdownIt) {
   // Custom block parser for :::note, :::warning, :::tip
@@ -16,7 +17,9 @@ export function calloutsPlugin(md: MarkdownIt) {
     if (silent) return true;
 
     const calloutType = match[1].toLowerCase();
-    const title = match[2]?.trim();
+    const info = match[2]?.trim() || '';
+    const iconName = info.match(/(?:^|\s)icon=["']?([A-Za-z][A-Za-z0-9]*)["']?/)?.[1];
+    const title = info.replace(/(?:^|\s)icon=["']?[A-Za-z][A-Za-z0-9]*["']?/g, '').trim();
 
     // Find closing :::
     let nextLine = startLine + 1;
@@ -37,7 +40,7 @@ export function calloutsPlugin(md: MarkdownIt) {
     const tokenOpen = state.push('callout_open', 'div', 1);
     tokenOpen.block = true;
     tokenOpen.info = calloutType;
-    tokenOpen.meta = { title };
+    tokenOpen.meta = { title, iconName };
     tokenOpen.map = [startLine, nextLine];
 
     // Parse nested content
@@ -58,7 +61,11 @@ export function calloutsPlugin(md: MarkdownIt) {
     const calloutType = token.info;
     const title = token.meta?.title;
 
-    let out = `<div class="callout ${calloutType}">`;
+    const defaults: Record<string, string> = {
+      tip: 'LightbulbRegular', note: 'InfoRegular', warning: 'WarningRegular'
+    };
+    const icon = renderFluentIcon(token.meta?.iconName || defaults[calloutType], 'callout-icon-svg');
+    let out = `<aside class="callout ${calloutType}" role="note"><span class="callout-icon">${icon}</span><div class="callout-content">`;
     if (title) {
       out += `<p class="callout-title">${escapeHtml(title)}</p>`;
     }
@@ -66,7 +73,7 @@ export function calloutsPlugin(md: MarkdownIt) {
   };
 
   md.renderer.rules.callout_close = () => {
-    return '</div>\n';
+    return '</div></aside>\n';
   };
 }
 
