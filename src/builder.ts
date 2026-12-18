@@ -99,6 +99,7 @@ export async function buildSite(options: BuildOptions): Promise<{ totalPages: nu
       name: config.name,
       logo: config.logo ? relativePathBetween(doc.outHtmlPath, path.posix.join('dist', config.logo)) : '',
       accent: config.accent,
+      assetBaseUrl: `${relativePathBetween(doc.outHtmlPath, 'dist/assets')}/`,
       nav: navForPage,
       searchIndexUrl: relativePathBetween(doc.outHtmlPath, 'dist/search-index.json')
     };

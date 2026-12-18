@@ -1,74 +1,33 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{{ page.title }} - {{ site.name }}</title>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101110">
+  <meta name="description" content="Fieldnotes product documentation">
+  <title>{{ page.title }} — {{ site.name }}</title>
+  <link rel="stylesheet" href="{{ site.assetBaseUrl }}docs.css">
+  <link rel="stylesheet" href="{{ site.assetBaseUrl }}components.css">
 </head>
 <body>
-  <header>
-    <a href="{{ site.nav[0].url if site.nav and site.nav.length else '#' }}" class="site-title">
-      {% if site.logo %}<img src="{{ site.logo }}" alt="{{ site.name }} logo" />{% endif %}
-      <span>{{ site.name }}</span>
-    </a>
-    <div class="search-box" data-search-index="{{ site.searchIndexUrl }}">
-      <input type="search" id="search-input" placeholder="Search..." autocomplete="off" />
-      <div id="search-results"></div>
-    </div>
+  <header class="topbar">
+    <a class="brand" href="{{ site.nav[0].url if site.nav and site.nav.length else '#' }}"><span class="brand-mark">F</span><span class="brand-name">{{ site.name }} <i>Documentation</i></span></a>
+    <div class="topbar-spacer"></div><button class="version">v1.0 <span>⌄</span></button>
+    <label class="searchbox" data-index="{{ site.searchIndexUrl }}"><span>⌕</span><input id="doc-search" type="search" placeholder="Search docs…" autocomplete="off"><kbd>Ctrl K</kbd><div id="search-results"></div></label>
   </header>
-
-  <nav class="site-nav">
-    {% macro renderNav(items) %}
-    <ul>
-      {% for item in items %}
-      <li{% if item.active %} class="active"{% endif %}>
-        <a href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %}>{{ item.title }}</a>
-        {% if item.children and item.children.length %}
-          {{ renderNav(item.children) }}
-        {% endif %}
-      </li>
-      {% endfor %}
-    </ul>
-    {% endmacro %}
-    {{ renderNav(site.nav) }}
-  </nav>
-
-  <aside class="page-toc">
-    {% if page.toc and page.toc.length %}
-    <nav>
-      <h2>Table of contents</h2>
-      <ul>
-        {% for item in page.toc %}
-        <li class="toc-level-{{ item.level }}"><a href="#{{ item.id }}">{{ item.text }}</a></li>
-        {% endfor %}
-      </ul>
-    </nav>
-    {% endif %}
-  </aside>
-
-  <main>
-    <article>
-      <h1>{{ page.title }}</h1>
-      {{ page.html | safe }}
-    </article>
-  </main>
-
-  <footer>
-    <div class="page-pagination">
-      {% if page.prev %}
-      <a href="{{ page.prev.url }}" class="prev">← {{ page.prev.title }}</a>
-      {% endif %}
-      {% if page.next %}
-      <a href="{{ page.next.url }}" class="next">{{ page.next.title }} →</a>
-      {% endif %}
-    </div>
-    {% if page.sourceUrl %}
-    <div class="page-source">
-      <a href="{{ page.sourceUrl }}">Edit this page</a>
-    </div>
-    {% endif %}
-  </footer>
-
-
+  <div class="docs-shell">
+    <aside class="sidebar">
+      <div class="sidebar-caption">GET STARTED <span>⌄</span></div>
+      {% macro renderNav(items) %}<ul class="nav-list">{% for item in items %}<li><a href="{{ item.url }}"{% if item.active %} class="active" aria-current="page"{% endif %}>{{ item.title }}</a>{% if item.children and item.children.length %}{{ renderNav(item.children) }}{% endif %}</li>{% endfor %}</ul>{% endmacro %}
+      {{ renderNav(site.nav) }}
+      <div class="sidebar-bottom"><span class="live-dot"></span><span>Everything looks good</span></div>
+    </aside>
+    <main class="main-column"><div class="mobile-crumb">{{ site.name }} <span>/</span> {{ page.title }}</div>
+      <article class="doc-content"><div class="page-kicker"><span class="kicker-dot"></span> FIELDNOTES GUIDE <span class="kicker-divider">/</span> DOCUMENTATION</div><h1>{{ page.title }}</h1>
+        {{ page.html | safe }}
+        <footer class="page-footer"><div class="pagination">{% if page.prev %}<a href="{{ page.prev.url }}"><small>PREVIOUS</small><b>← {{ page.prev.title }}</b></a>{% endif %}{% if page.next %}<a href="{{ page.next.url }}"><small>NEXT</small><b>{{ page.next.title }} →</b></a>{% endif %}</div><div class="edit-link"><span>Source: {{ page.sourceUrl }}</span><span>Last updated just now</span></div></footer>
+      </article>
+    </main>
+    <aside class="rightbar">{% if page.toc and page.toc.length %}<div class="rightbar-title">ON THIS PAGE</div><nav class="toc-list">{% for item in page.toc %}<a class="toc-level-{{ item.level }}" href="#{{ item.id }}">{{ item.text }}</a>{% endfor %}</nav>{% endif %}<div class="help-card"><span class="help-icon">✳</span><b>Need a hand?</b><p>Find a quick answer or learn how to make Fieldnotes yours.</p><a href="{{ site.nav[0].url }}">Visit the quickstart →</a></div></aside>
+  </div>
+  <script src="{{ site.assetBaseUrl }}docs.js" defer></script>
 </body>
 </html>

@@ -36,6 +36,7 @@ export interface SiteData {
   name: string;
   logo: string;
   accent: string;
+  assetBaseUrl?: string;
   nav: NavItem[];
   searchIndexUrl?: string;
 }

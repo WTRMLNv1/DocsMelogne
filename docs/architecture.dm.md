@@ -1,24 +1,42 @@
 ---
 title: "Architecture & Design"
-order: 4
+order: 5
 ---
 
-DocsMelogne processes documentation through a structured 6-stage pipeline.
+# A short path from source to site.
 
-## 1. Discovery
-Discovers all `*.dm.md` files while strictly respecting `.gitignore`.
+Fieldnotes pages are discovered, parsed, and rendered into static HTML. The result is a small set of files that can be hosted on any static web server.
 
-## 2. Parsing & Custom Syntax
-Uses `markdown-it` and `gray-matter` with plugins for callouts, tabs, steps, wikilinks, and embeds.
+## The build pipeline
 
-## 3. Shiki Syntax Highlighting
-All fenced code blocks and embedded code snippets are highlighted at build time.
+:::steps
+1. **Discover** — find .dm.md pages while respecting .gitignore.
+2. **Parse** — read frontmatter, resolve cross-links, and render Markdown extensions.
+3. **Highlight** — convert fenced code and embedded examples with Shiki.
+4. **Connect** — build navigation, pagination, and the full-text search index.
+5. **Render** — apply the Nunjucks theme to each page.
+6. **Write** — emit HTML, assets, a 404 page, sitemap, and search data.
+:::
 
-## 4. Navigation & Pagination
-Builds a hierarchical tree from folder structure and computes linear pagination links (`prev` / `next`).
+## A familiar project shape
 
-## 5. MiniSearch Indexing
-Extracts plain text content and emits a high-performance MiniSearch index to `dist/search-index.json`.
+<div class="file-tree"><div>▾ <b>your-project/</b></div><div class="indent">▾ <b>docs/</b></div><div class="indent-2">◦ introduction.dm.md</div><div class="indent-2">◦ guide.dm.md</div><div class="indent">▾ <b>theme/</b></div><div class="indent-2">◦ layout.njk</div><div class="indent-2">◦ assets/</div><div class="indent">◦ docsmelogne.toml</div></div>
 
-## 6. Static Site Generation
-Renders each page via Nunjucks (`theme/layout.njk`), copies theme assets, and generates `404.html` and `sitemap.xml`.
+## Why static output?
+
+The generated pages do not need a database or server-side runtime. Search runs in the browser, and each document is plain HTML that works with ordinary static hosting.
+
+:::tip Keep your theme close
+A theme is just a small set of Nunjucks templates and static assets. Tune the colors and layout without touching your source pages.
+:::
+
+## What goes into dist?
+
+| File | Purpose |
+|:--|:--|
+| index.html | The home page |
+| docs/…/index.html | One page per document |
+| search-index.json | Search data for the site |
+| sitemap.xml | A list of generated pages |
+| 404.html | A helpful missing-page screen |
+
